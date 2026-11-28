@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%" fill="none">
+  <!-- Rounded Square Application Icon Container -->
+  <rect width="128" height="128" rx="28" fill="#F8F5EF" />
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#A47C4E" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
+  <rect x="8" y="8" width="112" height="112" rx="20" stroke="#292017" stroke-width="1.8" fill="none" />
+
+  <!-- Monogram C with Integrated Curiosity Spark -->
+  <g transform="translate(64, 65)">
+    <path d="M18,-26 C12,-34 0,-38 -10,-38 C-30,-38 -45,-22 -45,4 C-45,30 -29,44 -8,44 C4,44 14,38 22,28 L14,22 C8,28 0,31 -8,31 C-22,31 -32,19 -32,4 C-32,-14 -22,-26 -8,-26 C0,-26 10,-22 14,-16 Z"
+          fill="#292017" />
+    <!-- Curiosity Star Motif in Antique Brass -->
+    <path d="M12,4 L14,10 L20,12 L14,14 L12,20 L10,14 L4,12 L10,10 Z" fill="#A47C4E" />
+  </g>
+</svg>

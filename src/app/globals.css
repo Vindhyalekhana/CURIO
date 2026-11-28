@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #F8F5EF;
+  --foreground: #292017;
+  --card: #FFFFFF;
+  --card-border: #E8DFCF;
+  --brass: #A47C4E;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-serif {
+  font-family: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
+}
+
+/* Subtle book paper texture & custom vintage scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1E7D3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5B292;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A47C4E;
+}
+
+::selection {
+  background: #F1E7D3;
+  color: #292017;
+}
