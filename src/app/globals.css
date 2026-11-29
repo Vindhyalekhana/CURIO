@@ -22,6 +22,30 @@ h1, h2, h3, h4, .font-serif {
   font-family: 'Cormorant Garamond', 'Garamond', 'Georgia', serif;
 }
 
+.font-handwriting, .font-caveat {
+  font-family: 'Caveat', 'Patrick Hand', 'Comic Sans MS', cursive;
+}
+
+/* Washi tape visual effect */
+.washi-tape {
+  background: rgba(245, 230, 200, 0.7);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(2px);
+  position: relative;
+}
+
+.washi-tape::before, .washi-tape::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(160, 130, 90, 0.15) 2px, rgba(160, 130, 90, 0.15) 4px);
+}
+
+.washi-tape::before { left: 0; }
+.washi-tape::after { right: 0; }
+
 /* Subtle book paper texture & custom vintage scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
