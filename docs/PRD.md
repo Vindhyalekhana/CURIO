@@ -42,6 +42,9 @@ CURIO reimagines personal media tracking as a digital cabinet of curiosities com
 | FR-15 | Reading and viewing analytics | P2 | Planned |
 | FR-16 | Television show & episodic series support | P2 | Planned |
 | FR-17 | Cross-media connections (book-to-film adaptations) | P2 | Planned |
+| FR-18 | Quick Capture via Link & Web Share Target (YouTube, Google Books, Generic URL fallback) | P0 | Implemented (v1.1 / M7) |
+| FR-19 | Memories & Moments (Binary Blob photo storage, favorite scenes, quotes, scrapbook & journal timeline) | P0 | Implemented (v1.2 / M8) |
+| FR-20 | Standalone Single-File Landing Page (index.html at root, interactive demo, routed to /app) | P0 | Implemented (v1.3 / M9) |
 
 ---
 

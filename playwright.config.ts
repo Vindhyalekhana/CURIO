@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx next dev -H 127.0.0.1 -p 3000",
+    command: "npm.cmd run dev -- -H 127.0.0.1 -p 3000",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: false,
     timeout: 120 * 1000,

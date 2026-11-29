@@ -3,11 +3,13 @@ import {
   BACKUP_APP_IDENTIFIER,
   BACKUP_FORMAT_VERSION,
   MAX_BACKUP_FILE_SIZE_BYTES,
+  type BackupAttachmentItem,
   type BackupEnvelope,
   type BackupValidationResult,
 } from "@/types/backup";
 import { validateBackupEnvelope } from "./schema";
 import { syncChannel } from "@/lib/syncChannel";
+import { blobToBase64, base64ToBlob } from "@/features/memories/services/imageProcessor";
 
 export const backupService = {
   /**
@@ -21,6 +23,8 @@ export const backupService = {
       progressEvents,
       collections,
       collectionItems,
+      memories,
+      attachments,
     ] = await Promise.all([
       db.mediaItems.toArray(),
       db.libraryEntries.toArray(),
@@ -28,13 +32,34 @@ export const backupService = {
       db.progressEvents.toArray(),
       db.collections.toArray(),
       db.collectionItems.toArray(),
+      db.memories.toArray(),
+      db.memoryAttachments.toArray(),
     ]);
+
+    // Encode attachments with Base64 payloads for the export envelope
+    const exportedAttachments: BackupAttachmentItem[] = [];
+    for (const att of attachments) {
+      const base64 = await blobToBase64(att.blob);
+      exportedAttachments.push({
+        id: att.id,
+        memoryId: att.memoryId,
+        mediaItemId: att.mediaItemId,
+        fileName: att.fileName,
+        fileType: att.fileType,
+        fileSize: att.fileSize,
+        width: att.width,
+        height: att.height,
+        caption: att.caption,
+        createdAt: att.createdAt,
+        dataBase64: base64,
+      });
+    }
 
     const envelope: BackupEnvelope = {
       app: BACKUP_APP_IDENTIFIER,
       version: BACKUP_FORMAT_VERSION,
-      appVersion: "0.5.0",
-      schemaVersion: 1,
+      appVersion: "1.0.0",
+      schemaVersion: 3,
       exportedAt: new Date().toISOString(),
       data: {
         mediaItems,
@@ -43,6 +68,8 @@ export const backupService = {
         progressEvents,
         collections,
         collectionItems,
+        memories,
+        attachments: exportedAttachments,
       },
     };
 
@@ -127,10 +154,14 @@ export const backupService = {
         db.progressEvents,
         db.collections,
         db.collectionItems,
+        db.memories,
+        db.memoryAttachments,
       ],
       async () => {
         // Clear all existing data
         await Promise.all([
+          db.memoryAttachments.clear(),
+          db.memories.clear(),
           db.collectionItems.clear(),
           db.collections.clear(),
           db.progressEvents.clear(),
@@ -157,6 +188,32 @@ export const backupService = {
         }
         if (envelope.data.collectionItems.length > 0) {
           await db.collectionItems.bulkAdd(envelope.data.collectionItems);
+        }
+
+        // Restore memories
+        if (envelope.data.memories && envelope.data.memories.length > 0) {
+          await db.memories.bulkAdd(envelope.data.memories);
+        }
+
+        // Restore binary attachments
+        if (envelope.data.attachments && envelope.data.attachments.length > 0) {
+          for (const att of envelope.data.attachments) {
+            const blob = base64ToBlob(att.dataBase64, att.fileType);
+            await db.memoryAttachments.add({
+              id: att.id,
+              memoryId: att.memoryId,
+              mediaItemId: att.mediaItemId,
+              blob,
+              thumbnailBlob: blob,
+              fileName: att.fileName,
+              fileType: att.fileType,
+              fileSize: att.fileSize,
+              width: att.width,
+              height: att.height,
+              caption: att.caption,
+              createdAt: att.createdAt,
+            });
+          }
         }
       }
     );

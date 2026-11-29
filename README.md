@@ -16,10 +16,13 @@ CURIO is a personal digital cabinet of curiosities for books, films, stories, an
 ## Core Features
 - **The Library:** Curated bookshelf for books, reading progress, and publication history.
 - **The Cinema:** Theatrical poster gallery and vintage ticket stubs for films.
+- **Memories & Moments:** Attach photographs, tickets, scene timestamps, and reading moments into an editorial scrapbook and chronological timeline.
+- **Universal Link Capture:** Quick capture from YouTube, Google Books, or any web link with SSRF-protected metadata resolution and duplicate detection.
 - **The Journal:** Reflections, takeaways, and memorable quotations.
 - **The Progress Tower:** A visual monument celebrating completed works.
-- **The Curator:** Intelligent mood recommendations (optional Claude integration).
-- **Local-First Resilience:** Powered by IndexedDB via Dexie.js. No cloud database dependencies.
+- **Curated Collections:** Thematic anthologies grouping books and movies together.
+- **Standalone Landing Page:** Single-file public presentation with interactive isolated demonstration.
+- **Local-First Resilience:** Powered by IndexedDB via Dexie.js with atomic JSON backup/restore. No cloud database dependencies.
 
 ---
 

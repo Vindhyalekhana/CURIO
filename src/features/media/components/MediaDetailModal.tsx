@@ -27,6 +27,7 @@ import { collectionRepository } from "@/db/repositories/collectionRepository";
 import { BookCoverFallback } from "./BookCoverFallback";
 import { MoviePosterFallback } from "./MoviePosterFallback";
 import { formatStatusLabel } from "@/lib/utils";
+import { MediaMemoriesSection } from "@/features/memories/components/MediaMemoriesSection";
 
 interface MediaDetailModalProps {
   item: EnrichedMediaItem | null;
@@ -443,6 +444,28 @@ export function MediaDetailModal({
                   ))}
                 </div>
 
+                {/* Source Link Badge if captured via URL */}
+                {media.sourceUrl && (
+                  <div className="flex items-center gap-2 text-xs font-mono text-mahogany/90 py-0.5">
+                    <ExternalLink className="w-3.5 h-3.5 text-brass shrink-0" />
+                    <span className="text-[10px] font-sans uppercase font-bold tracking-wider text-walnut">Origin:</span>
+                    <a
+                      href={media.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-brass/40 hover:text-walnut truncate max-w-[240px] text-xs font-mono"
+                      title={media.sourceUrl}
+                    >
+                      {media.sourceUrl}
+                    </a>
+                    {media.sourceProvider && (
+                      <span className="px-1.5 py-0.5 bg-[#F1E7D3] border border-[#D7C5A6] rounded text-[9px] font-sans font-bold uppercase text-walnut">
+                        {media.sourceProvider}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {/* Status Switcher */}
                 <div className="p-3 bg-[#FDFBF7] border border-[#E8DFCF] rounded">
                   <label className="block text-[11px] uppercase tracking-wider font-sans text-mahogany mb-2">
@@ -698,6 +721,14 @@ export function MediaDetailModal({
                   )}
                 </div>
                 {/* ── End Curated Collections ─────────────────────────── */}
+
+                {/* ── Memories & Moments (M8) ─────────────────────────── */}
+                <MediaMemoriesSection
+                  mediaItemId={media.id}
+                  mediaTitle={media.title}
+                  mediaType={media.type}
+                />
+                {/* ── End Memories & Moments ───────────────────────────── */}
 
                 {/* Archive Timestamps */}
                 <div className="pt-3 border-t border-[#E8DFCF] flex items-center justify-between text-[11px] font-sans text-mahogany/70">

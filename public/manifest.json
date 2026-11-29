@@ -1,0 +1,26 @@
+{
+  "name": "CURIO — Personal Cabinet of Curiosities",
+  "short_name": "CURIO",
+  "description": "A personal digital cabinet of curiosities for books, films, stories and memories.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F5EF",
+  "theme_color": "#292017",
+  "icons": [
+    {
+      "src": "/brand/curio-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/capture",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

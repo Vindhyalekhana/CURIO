@@ -3,17 +3,19 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Plus, BookOpen, Film, CheckCircle2, Clock, Search, ArrowRight } from "lucide-react";
+import { Plus, BookOpen, Film, CheckCircle2, Clock, Search, ArrowRight, Link as LinkIcon } from "lucide-react";
 import { mediaRepository } from "@/db/repositories/mediaRepository";
 import type { EnrichedMediaItem } from "@/types/media";
 import { MediaCard } from "@/features/library/components/MediaCard";
 import { AddMediaModal } from "@/features/library/components/AddMediaModal";
 import { MediaDetailModal } from "@/features/media/components/MediaDetailModal";
+import { QuickCaptureModal } from "@/features/capture/components/QuickCaptureModal";
 
 export function DashboardView() {
   const [items, setItems] = useState<EnrichedMediaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<EnrichedMediaItem | null>(null);
   const [filterType, setFilterType] = useState<"all" | "book" | "movie">("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -95,11 +97,19 @@ export function DashboardView() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => setIsCaptureModalOpen(true)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-walnut text-[#F1E7D3] hover:bg-[#3E3023] font-sans text-sm font-medium tracking-wide shadow transition-colors"
             >
+              <LinkIcon className="w-4 h-4 text-brass" />
+              <span>Quick Capture Link</span>
+            </button>
+
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white border border-[#D7C5A6] text-walnut hover:bg-[#F8F5EF] font-sans text-sm font-medium tracking-wide transition-colors"
+            >
               <Plus className="w-4 h-4 text-brass" />
-              <span>Record a Curiosity</span>
+              <span>Record Manually</span>
             </button>
 
             <Link
@@ -307,6 +317,13 @@ export function DashboardView() {
       <AddMediaModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        onSuccess={refreshLibrary}
+      />
+
+      {/* Quick Capture Modal */}
+      <QuickCaptureModal
+        isOpen={isCaptureModalOpen}
+        onClose={() => setIsCaptureModalOpen(false)}
         onSuccess={refreshLibrary}
       />
 

@@ -16,8 +16,10 @@ All entities use client-generated cryptographically secure UUIDs (`crypto.random
 | genres            |             | startedAt            |
 | externalProvider  |             | completedAt          |
 | externalId        |             +-----------+----------+
+| sourceUrl         |                         |
+| metadataSource    |                         | 1
 | description       |                         |
-| createdAt         |                         | 1
+| createdAt         |                         |
 | updatedAt         |                         |
 +-------------------+                         |
                                               | *
@@ -58,7 +60,7 @@ All entities use client-generated cryptographically secure UUIDs (`crypto.random
 ## 2. Table Definitions (Dexie.js Schema v1)
 
 ```typescript
-// Dexie Stores Definition
+// Dexie Stores Definition (Version 1 & Version 2)
 db.version(1).stores({
   mediaItems: 'id, type, title, creator, releaseYear, *genres, createdAt',
   libraryEntries: 'id, mediaId, status, rating, addedAt, completedAt',
@@ -67,6 +69,77 @@ db.version(1).stores({
   collections: 'id, name, createdAt',
   collectionItems: 'id, collectionId, libraryEntryId'
 });
+
+// Version 2 (M7 Quick Capture): Indexes sourceUrl and externalId for fast duplicate detection
+db.version(2).stores({
+  mediaItems: 'id, type, title, creator, releaseYear, *genres, sourceUrl, externalId, createdAt',
+  libraryEntries: 'id, mediaId, status, rating, addedAt, completedAt',
+  reflections: 'id, libraryEntryId, createdAt',
+  progressEvents: 'id, libraryEntryId, recordedAt',
+  collections: 'id, name, createdAt',
+  collectionItems: 'id, collectionId, libraryEntryId'
+});
+
+// Version 3 (M8 Memories & Moments): Dedicated memories and binary attachment storage
+db.version(3).stores({
+  mediaItems: 'id, type, title, creator, releaseYear, *genres, sourceUrl, externalId, createdAt',
+  libraryEntries: 'id, mediaId, status, rating, addedAt, completedAt',
+  reflections: 'id, libraryEntryId, createdAt',
+  progressEvents: 'id, libraryEntryId, recordedAt',
+  collections: 'id, name, createdAt',
+  collectionItems: 'id, collectionId, libraryEntryId',
+  memories: 'id, mediaItemId, memoryType, eventDate, sortOrder, createdAt',
+  memoryAttachments: 'id, memoryId, mediaItemId, fileType, createdAt',
+});
+```
+
+### 2b. Memories & Binary Attachment Entities (v3)
+
+```typescript
+export type MemoryType =
+  | "photograph"
+  | "screenshot"
+  | "favorite_scene"
+  | "favorite_passage"
+  | "quote"
+  | "personal_reflection"
+  | "reading_moment"
+  | "viewing_moment"
+  | "custom";
+
+export interface MemoryItem {
+  id: string;                    // UUID
+  mediaItemId: string;           // FK -> mediaItems.id
+  memoryType: MemoryType;
+  title: string;
+  description?: string;
+  eventDate?: string;            // YYYY-MM-DD
+  quoteText?: string;            // Preserved excerpt/lines
+  timestamp?: string;            // For cinema, e.g. "01:24:35"
+  pageNumber?: number;           // For books, e.g. 142
+  chapter?: string;              // For books, e.g. "Chapter IV"
+  location?: string;             // Physical setting, e.g. "Prithvi Theatre"
+  attachmentIds: string[];       // References to memoryAttachments.id
+  primaryAttachmentId?: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MemoryAttachment {
+  id: string;                    // UUID
+  memoryId: string;              // FK -> memories.id
+  mediaItemId: string;           // FK -> mediaItems.id
+  blob: Blob;                    // Binary image data (IndexedDB native Blob)
+  thumbnailBlob?: Blob;          // Generated snappy preview Blob
+  fileName: string;
+  fileType: string;              // MIME type (image/jpeg, image/png, image/webp)
+  fileSize: number;              // Bytes
+  width?: number;
+  height?: number;
+  caption?: string;
+  createdAt: string;
+}
 ```
 
 ### Supported Status Enums

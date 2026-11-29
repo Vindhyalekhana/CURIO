@@ -12,6 +12,7 @@ import {
   Clock,
   Bookmark,
   ArrowUpDown,
+  Link as LinkIcon,
 } from "lucide-react";
 import { mediaRepository } from "@/db/repositories/mediaRepository";
 import type { EnrichedMediaItem, MediaStatus } from "@/types/media";
@@ -19,6 +20,7 @@ import { BookSpine } from "@/features/media/components/BookSpine";
 import { MediaCard } from "@/features/library/components/MediaCard";
 import { MediaDetailModal } from "@/features/media/components/MediaDetailModal";
 import { AddMediaModal } from "@/features/library/components/AddMediaModal";
+import { QuickCaptureModal } from "@/features/capture/components/QuickCaptureModal";
 
 export function LibraryView() {
   const [books, setBooks] = useState<EnrichedMediaItem[]>([]);
@@ -31,6 +33,7 @@ export function LibraryView() {
 
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState<EnrichedMediaItem | null>(null);
 
   const fetchBooks = async () => {
@@ -124,6 +127,14 @@ export function LibraryView() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => setIsCaptureModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white border border-[#D7C5A6] text-walnut hover:bg-parchment/60 font-sans text-sm font-medium tracking-wide shadow-2xs transition-colors"
+            >
+              <LinkIcon className="w-4 h-4 text-brass" />
+              <span>Capture Link</span>
+            </button>
+
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-walnut text-[#F1E7D3] hover:bg-[#3E3023] font-sans text-sm font-medium tracking-wide shadow transition-colors"
@@ -367,6 +378,13 @@ export function LibraryView() {
       <AddMediaModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
+        onSuccess={fetchBooks}
+      />
+
+      {/* Quick Capture Modal */}
+      <QuickCaptureModal
+        isOpen={isCaptureModalOpen}
+        onClose={() => setIsCaptureModalOpen(false)}
         onSuccess={fetchBooks}
       />
 

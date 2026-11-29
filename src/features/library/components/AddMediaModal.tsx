@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X, BookOpen, Film, Star } from "lucide-react";
+import Link from "next/link";
+import { X, BookOpen, Film, Star, Link as LinkIcon } from "lucide-react";
 import { mediaRepository } from "@/db/repositories/mediaRepository";
 import type { MediaType, MediaStatus } from "@/types/media";
 
@@ -114,6 +115,20 @@ export function AddMediaModal({ isOpen, onClose, onSuccess }: AddMediaModalProps
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <div className="p-3 bg-[#F8F5EF] border border-[#E8DFCF] rounded-sm flex items-center justify-between text-xs text-mahogany">
+            <span className="flex items-center gap-1.5 font-sans">
+              <LinkIcon className="w-3.5 h-3.5 text-brass" />
+              <span>Have a link from YouTube, Google Books, or the web?</span>
+            </span>
+            <Link
+              href="/capture"
+              onClick={onClose}
+              className="font-sans font-bold text-walnut hover:text-brass underline decoration-brass/50 transition-colors"
+            >
+              Use Quick Capture &rarr;
+            </Link>
+          </div>
+
           {errorMessage && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-800 text-sm rounded">
               {errorMessage}

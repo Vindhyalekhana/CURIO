@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 export const metadata: Metadata = {
   title: "CURIO — Personal Cabinet of Books, Films & Memories",
   description: "A personal digital cabinet of curiosities for books, films, stories and memories.",
+  manifest: "/manifest.json",
   icons: {
     icon: "/favicon.svg",
   },

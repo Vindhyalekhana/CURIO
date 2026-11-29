@@ -17,8 +17,12 @@ export const mediaItemBackupSchema = z.object({
   coverUrl: z.string().optional(),
   releaseYear: z.number().int().optional(),
   genres: z.array(z.string()).default([]),
-  externalProvider: z.enum(["google_books", "tmdb", "manual"]).optional(),
+  externalProvider: z.string().optional(),
   externalId: z.string().optional(),
+  sourceUrl: z.string().optional(),
+  sourceProvider: z.string().optional(),
+  metadataSource: z.string().optional(),
+  metadataRetrievedAt: z.string().optional(),
   createdAt: z.string().min(1, "createdAt timestamp is required"),
   updatedAt: z.string().min(1, "updatedAt timestamp is required"),
 });
@@ -71,6 +75,49 @@ export const collectionItemBackupSchema = z.object({
   libraryEntryId: z.string().min(1, "libraryEntryId is required"),
 });
 
+export const memoryBackupSchema = z.object({
+  id: z.string().min(1, "Memory id is required"),
+  mediaItemId: z.string().min(1, "mediaItemId is required"),
+  memoryType: z.enum([
+    "photograph",
+    "screenshot",
+    "favorite_scene",
+    "favorite_passage",
+    "quote",
+    "personal_reflection",
+    "reading_moment",
+    "viewing_moment",
+    "custom",
+  ]),
+  title: z.string().min(1, "Memory title is required"),
+  description: z.string().optional(),
+  eventDate: z.string().optional(),
+  quoteText: z.string().optional(),
+  timestamp: z.string().optional(),
+  pageNumber: z.number().int().optional(),
+  chapter: z.string().optional(),
+  location: z.string().optional(),
+  attachmentIds: z.array(z.string()).default([]),
+  primaryAttachmentId: z.string().optional(),
+  sortOrder: z.number().default(0),
+  createdAt: z.string().min(1, "createdAt timestamp is required"),
+  updatedAt: z.string().min(1, "updatedAt timestamp is required"),
+});
+
+export const attachmentBackupSchema = z.object({
+  id: z.string().min(1, "Attachment id is required"),
+  memoryId: z.string().min(1, "memoryId is required"),
+  mediaItemId: z.string().min(1, "mediaItemId is required"),
+  fileName: z.string().min(1, "fileName is required"),
+  fileType: z.string().min(1, "fileType is required"),
+  fileSize: z.number().min(0),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  caption: z.string().optional(),
+  createdAt: z.string().min(1, "createdAt is required"),
+  dataBase64: z.string().min(1, "dataBase64 payload is required"),
+});
+
 export const MAX_RECORDS_PER_TABLE = 10_000;
 
 export const backupEnvelopeSchema = z.object({
@@ -97,6 +144,8 @@ export const backupEnvelopeSchema = z.object({
     progressEvents: z.array(progressEventBackupSchema).max(MAX_RECORDS_PER_TABLE, `progressEvents cannot exceed ${MAX_RECORDS_PER_TABLE} records`),
     collections: z.array(collectionBackupSchema).max(MAX_RECORDS_PER_TABLE, `collections cannot exceed ${MAX_RECORDS_PER_TABLE} records`),
     collectionItems: z.array(collectionItemBackupSchema).max(MAX_RECORDS_PER_TABLE, `collectionItems cannot exceed ${MAX_RECORDS_PER_TABLE} records`),
+    memories: z.array(memoryBackupSchema).max(MAX_RECORDS_PER_TABLE, `memories cannot exceed ${MAX_RECORDS_PER_TABLE} records`).optional().default([]),
+    attachments: z.array(attachmentBackupSchema).max(MAX_RECORDS_PER_TABLE, `attachments cannot exceed ${MAX_RECORDS_PER_TABLE} records`).optional().default([]),
   }),
 });
 
@@ -136,11 +185,41 @@ export function validateBackupEnvelope(raw: unknown, filename?: string): BackupV
   checkDuplicateIds(envelope.data.progressEvents, "progressEvents");
   checkDuplicateIds(envelope.data.collections, "collections");
   checkDuplicateIds(envelope.data.collectionItems, "collectionItems");
+  if (envelope.data.memories) {
+    checkDuplicateIds(envelope.data.memories, "memories");
+  }
+  if (envelope.data.attachments) {
+    checkDuplicateIds(envelope.data.attachments, "attachments");
+  }
 
   // 2. Referential Integrity Validation
   const mediaIds = new Set(envelope.data.mediaItems.map((m) => m.id));
   const entryIds = new Set(envelope.data.libraryEntries.map((e) => e.id));
   const collectionIds = new Set(envelope.data.collections.map((c) => c.id));
+  const memoryIds = new Set((envelope.data.memories || []).map((m) => m.id));
+
+  // Check memories -> mediaItem
+  for (const mem of envelope.data.memories || []) {
+    if (!mediaIds.has(mem.mediaItemId)) {
+      errors.push(
+        `Broken reference: Memory '${mem.id}' references non-existent mediaItemId '${mem.mediaItemId}'.`
+      );
+    }
+  }
+
+  // Check attachments -> mediaItem and memory
+  for (const att of envelope.data.attachments || []) {
+    if (!mediaIds.has(att.mediaItemId)) {
+      errors.push(
+        `Broken reference: Attachment '${att.id}' references non-existent mediaItemId '${att.mediaItemId}'.`
+      );
+    }
+    if (!memoryIds.has(att.memoryId)) {
+      errors.push(
+        `Broken reference: Attachment '${att.id}' references non-existent memoryId '${att.memoryId}'.`
+      );
+    }
+  }
 
   // Check libraryEntry -> mediaItem
   for (const entry of envelope.data.libraryEntries) {
@@ -211,6 +290,8 @@ export function validateBackupEnvelope(raw: unknown, filename?: string): BackupV
       progressEventsCount: envelope.data.progressEvents.length,
       collectionsCount: envelope.data.collections.length,
       collectionItemsCount: envelope.data.collectionItems.length,
+      memoriesCount: (envelope.data.memories || []).length,
+      attachmentsCount: (envelope.data.attachments || []).length,
     },
   };
 

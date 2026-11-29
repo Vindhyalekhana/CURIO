@@ -12,12 +12,14 @@ import {
   Tag,
   ArrowUpDown,
   Clapperboard,
+  Link as LinkIcon,
 } from "lucide-react";
 import { mediaRepository } from "@/db/repositories/mediaRepository";
 import type { EnrichedMediaItem } from "@/types/media";
 import { MoviePosterFallback } from "@/features/media/components/MoviePosterFallback";
 import { MediaDetailModal } from "@/features/media/components/MediaDetailModal";
 import { AddMediaModal } from "@/features/library/components/AddMediaModal";
+import { QuickCaptureModal } from "@/features/capture/components/QuickCaptureModal";
 
 export function CinemaView() {
   const [movies, setMovies] = useState<EnrichedMediaItem[]>([]);
@@ -29,6 +31,7 @@ export function CinemaView() {
 
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState<EnrichedMediaItem | null>(null);
 
   const fetchMovies = async () => {
@@ -136,6 +139,14 @@ export function CinemaView() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => setIsCaptureModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-[#1A0B0B] text-[#D4AF37] hover:bg-[#2B1515] border border-[#D4AF37]/40 font-sans text-sm font-medium tracking-wide shadow-md transition-colors"
+            >
+              <LinkIcon className="w-4 h-4 text-[#D4AF37]" />
+              <span>Capture Link</span>
+            </button>
+
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#783D3D] text-[#F8F5EF] hover:bg-[#8F4848] border border-[#D4AF37]/50 font-sans text-sm font-medium tracking-wide shadow-lg transition-colors"
@@ -406,6 +417,13 @@ export function CinemaView() {
       <AddMediaModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
+        onSuccess={fetchMovies}
+      />
+
+      {/* Quick Capture Modal */}
+      <QuickCaptureModal
+        isOpen={isCaptureModalOpen}
+        onClose={() => setIsCaptureModalOpen(false)}
         onSuccess={fetchMovies}
       />
 

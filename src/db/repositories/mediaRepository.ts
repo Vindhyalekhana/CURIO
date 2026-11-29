@@ -26,7 +26,12 @@ export const mediaRepository = {
       coverUrl: input.coverUrl?.trim() || undefined,
       releaseYear: input.releaseYear,
       genres: input.genres ? [...input.genres] : [],
-      externalProvider: "manual",
+      externalProvider: input.externalProvider || (input.sourceProvider as any) || "manual",
+      externalId: input.externalId?.trim() || undefined,
+      sourceUrl: input.sourceUrl?.trim() || undefined,
+      sourceProvider: input.sourceProvider || input.externalProvider || undefined,
+      metadataSource: input.metadataSource || undefined,
+      metadataRetrievedAt: input.metadataRetrievedAt || undefined,
       createdAt: now,
       updatedAt: now,
     };
@@ -100,6 +105,81 @@ export const mediaRepository = {
   },
 
   /**
+   * Find media by source URL for duplicate detection
+   */
+  async findBySourceUrl(rawUrl: string): Promise<EnrichedMediaItem | undefined> {
+    if (!rawUrl) return undefined;
+    const trimmed = rawUrl.trim();
+    const directMatch = await db.mediaItems.where("sourceUrl").equals(trimmed).first();
+    if (directMatch) {
+      return this.getEnrichedById(directMatch.id);
+    }
+
+    const cleanUrl = (raw: string) => {
+      try {
+        const u = new URL(raw.trim());
+        const tracking = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref", "feature", "fbclid"];
+        for (const t of tracking) {
+          u.searchParams.delete(t);
+        }
+        for (const [k, v] of Array.from(u.searchParams.entries())) {
+          if (v.endsWith("/")) {
+            u.searchParams.set(k, v.replace(/\/+$/, ""));
+          }
+        }
+        u.searchParams.sort();
+        const search = u.searchParams.toString() ? `?${u.searchParams.toString()}` : "";
+        return (u.origin + u.pathname.replace(/\/+$/, "") + search).toLowerCase();
+      } catch {
+        return raw.trim().toLowerCase().replace(/\/+$/, "");
+      }
+    };
+
+    const targetNormalized = cleanUrl(trimmed);
+
+    try {
+      const allMedia = await db.mediaItems.toArray();
+      const match = allMedia.find((m) => {
+        if (!m.sourceUrl) return false;
+        if (cleanUrl(m.sourceUrl) === targetNormalized) return true;
+
+        // Special YouTube video ID comparison (e.g. youtu.be/xxx vs youtube.com/watch?v=xxx)
+        try {
+          const u1 = new URL(trimmed);
+          const u2 = new URL(m.sourceUrl);
+          const isYt1 = u1.hostname.includes("youtube.com") || u1.hostname.includes("youtu.be");
+          const isYt2 = u2.hostname.includes("youtube.com") || u2.hostname.includes("youtu.be");
+          if (isYt1 && isYt2) {
+            const id1 = u1.searchParams.get("v") || u1.pathname.slice(1).split("/")[0];
+            const id2 = u2.searchParams.get("v") || u2.pathname.slice(1).split("/")[0];
+            if (id1 && id2 && id1 === id2) return true;
+          }
+        } catch {
+          // ignore
+        }
+        return false;
+      });
+
+      if (match) {
+        return this.getEnrichedById(match.id);
+      }
+    } catch {
+      // ignore
+    }
+    return undefined;
+  },
+
+  /**
+   * Find media by external provider ID
+   */
+  async findByExternalId(externalId: string): Promise<EnrichedMediaItem | undefined> {
+    if (!externalId) return undefined;
+    const media = await db.mediaItems.where("externalId").equals(externalId.trim()).first();
+    if (!media) return undefined;
+    return this.getEnrichedById(media.id);
+  },
+
+  /**
    * Update descriptive attributes of a MediaItem
    */
   async updateMedia(
@@ -170,7 +250,15 @@ export const mediaRepository = {
   async deleteMedia(mediaId: string): Promise<void> {
     await db.transaction(
       "rw",
-      [db.mediaItems, db.libraryEntries, db.reflections, db.progressEvents, db.collectionItems],
+      [
+        db.mediaItems,
+        db.libraryEntries,
+        db.reflections,
+        db.progressEvents,
+        db.collectionItems,
+        db.memories,
+        db.memoryAttachments,
+      ],
       async () => {
         const entries = await db.libraryEntries
           .where("mediaId")
@@ -182,6 +270,10 @@ export const mediaRepository = {
           await db.progressEvents.where("libraryEntryId").equals(entry.id).delete();
           await db.collectionItems.where("libraryEntryId").equals(entry.id).delete();
         }
+
+        // Clean up memories and binary attachments associated with this media item
+        await db.memories.where("mediaItemId").equals(mediaId).delete();
+        await db.memoryAttachments.where("mediaItemId").equals(mediaId).delete();
 
         await db.libraryEntries.where("mediaId").equals(mediaId).delete();
         await db.mediaItems.delete(mediaId);

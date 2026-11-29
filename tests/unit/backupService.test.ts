@@ -62,7 +62,7 @@ describe("backupService & schema validation", () => {
     // Verify envelope headers
     expect(envelope.app).toBe("CURIO");
     expect(envelope.version).toBe("1.0.0");
-    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.schemaVersion).toBe(3);
     expect(envelope.exportedAt).toBeTruthy();
 
     // Verify table records
@@ -381,11 +381,19 @@ describe("backupService & schema validation", () => {
     expect(res.valid).toBe(false);
     expect(res.errors?.some((e) => e.includes("schemaVersion") || e.includes("schema version"))).toBe(true);
 
-    // 2. Future schemaVersion (e.g. 2 when current is 1)
-    const futureVersion = { ...envelope, schemaVersion: 2 };
+    // 2. Future schemaVersion (e.g. 99 when current supported are 1, 2)
+    const futureVersion = { ...envelope, schemaVersion: 99 };
     res = validateBackupEnvelope(futureVersion);
     expect(res.valid).toBe(false);
     expect(res.errors?.some((e) => e.includes("Unsupported database schema version"))).toBe(true);
+
+    // 3. Schema versions 1, 2, and 3 are supported
+    const v1Envelope = { ...envelope, schemaVersion: 1 };
+    expect(validateBackupEnvelope(v1Envelope).valid).toBe(true);
+    const v2Envelope = { ...envelope, schemaVersion: 2 };
+    expect(validateBackupEnvelope(v2Envelope).valid).toBe(true);
+    const v3Envelope = { ...envelope, schemaVersion: 3 };
+    expect(validateBackupEnvelope(v3Envelope).valid).toBe(true);
   });
 
   it("rejects backup payload that exceeds maximum permitted file size", () => {

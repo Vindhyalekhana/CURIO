@@ -19,23 +19,27 @@
 ## 2. Test Files
 | File | Runner | Coverage |
 |------|--------|----------|
+| `tests/unit/memoryRepository.test.ts` | Vitest | 9 tests — memory CRUD, binary Blobs, thumbnail generation, cascading deletion, backup export/restore |
+| `tests/unit/quickCapture.test.ts` | Vitest | 21 tests — URL parsing, YouTube/Google Books adapters, SSRF defense, duplicate checking, generic fallback |
+| `tests/unit/backupService.test.ts` | Vitest | 14 tests — export envelope, schema validation, malformed input rejection, duplicate ID detection, broken relations, atomic restore, transaction rollback |
 | `tests/unit/mediaRepository.test.ts` | Vitest | 7 tests — media CRUD |
 | `tests/unit/reflectionRepository.test.ts` | Vitest | 7 tests — reflection CRUD |
 | `tests/unit/progressRepository.test.ts` | Vitest | 5 tests — tower stats, completion queries, milestone unlocking |
 | `tests/unit/collectionRepository.test.ts` | Vitest | 7 tests — collection CRUD, membership, duplicate prevention, cascading deletion cleanup |
-| `tests/unit/backupService.test.ts` | Vitest | 10 tests — export envelope, schema validation, malformed input rejection, duplicate ID detection, broken relations, atomic restore, transaction rollback |
 | `tests/unit/visualExperience.test.ts` | Vitest | 2 tests — format utilities |
-| `tests/e2e/persistence.spec.ts` | Playwright | 3 tests — book/movie/journal persistence across reload |
-| `tests/e2e/progressTower.spec.ts` | Playwright | 3 tests — tower empty state, multi-media stacking, view toggle, detail modal & screenshots |
+| `tests/e2e/memoriesAndLanding.spec.ts` | Playwright | 4 tests — root landing page single-file delivery, interactive demo, /app dashboard shell, global /memories view & modal workflow |
+| `tests/e2e/quickCapture.spec.ts` | Playwright | 3 tests — YouTube capture, unsupported link fallback, duplicate warning & /capture responsive view |
+| `tests/e2e/backupRestore.spec.ts` | Playwright | 5 tests — export download, invalid JSON validation rejection, restore preview, confirmation & full database restore |
 | `tests/e2e/collections.spec.ts` | Playwright | 3 tests — collections empty state, curation workflow, reload persistence, removal & responsive screenshots |
-| `tests/e2e/backupRestore.spec.ts` | Playwright | 4 tests — export download, invalid JSON validation rejection, restore preview, confirmation & full database restore |
+| `tests/e2e/progressTower.spec.ts` | Playwright | 3 tests — tower empty state, multi-media stacking, view toggle, detail modal & screenshots |
+| `tests/e2e/persistence.spec.ts` | Playwright | 3 tests — book/movie/journal persistence across reload |
 
 ---
 
 ## 3. Test Execution Commands
 ```bash
-npm run test        # Vitest unit + integration (38 tests)
-npm run test:e2e    # Playwright E2E (13 tests, requires dev server)
+npm run test        # Vitest unit + integration (72 tests)
+npm run test:e2e    # Playwright E2E (21 tests, requires dev server)
 npm run build       # Next.js production build verification
 ```
 

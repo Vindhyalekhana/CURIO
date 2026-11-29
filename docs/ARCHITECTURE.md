@@ -12,6 +12,7 @@ CURIO implements a **Local-First Architecture** with optional server-side integr
 |  |  - Vintage Navigation |   |  - Media Repository                   |  |
 |  |  - Bookshelf & Cinema |   |  - Library Repository                 |  |
 |  |  - Journal & Tower    |   |  - Journal & Reflection Services      |  |
+|  |  - Quick Capture UI   |   |  - Quick Capture & Provider Adapters  |  |
 |  |  - Dashboard Overview |   |  - Backup & Export Engine             |  |
 |  +-----------+-----------+   +-------------------+-------------------+  |
 |              |                                   |                      |
@@ -27,13 +28,13 @@ CURIO implements a **Local-First Architecture** with optional server-side integr
 +-------------------------------------------------------------------------+
 |                        VERCEL SERVERLESS LAYER                          |
 |                                                                         |
-|  +----------------------+  +---------------------+  +----------------+  |
-|  |  /api/ai/curator     |  | /api/metadata/books |  | /api/metadata/ |  |
-|  |  (Claude Proxy)      |  | (Google Books)      |  | movies (TMDB)  |  |
-|  +----------+-----------+  +----------+----------+  +-------+--------+  |
-+-------------|-------------------------|---------------------|-----------+
-              v                         v                     v
-      Anthropic API             Google Books API           TMDB API
+|  +--------------------+  +--------------------+  +-------------------+  |
+|  |  /api/ai/curator   |  | /api/metadata/     |  | /api/metadata/    |  |
+|  |  (Claude Proxy)    |  | resolve (M7)       |  | movies (TMDB)     |  |
+|  +----------+---------+  +---------+----------+  +---------+---------+  |
++-------------|----------------------|-----------------------|------------+
+              v                      v                       v
+      Anthropic API          YouTube / Google Books        TMDB API
 ```
 
 ---
@@ -41,16 +42,27 @@ CURIO implements a **Local-First Architecture** with optional server-side integr
 ## 1b. Route Structure & Components (Implemented)
 
 ```
+root/
+├── index.html             → Single-file public landing page (HTML+CSS+JS, served at /)
+public/
+├── landing/index.html     → Static landing page target for Next.js rewrites
 src/app/
-├── page.tsx               → DashboardView (overview of all media)
+├── app/page.tsx           → DashboardView (Application Overview at /app)
 ├── library/page.tsx       → LibraryView (bookshelf + grid)
 ├── cinema/page.tsx        → CinemaView (poster gallery + tabs)
+├── memories/page.tsx      → MemoriesView (M8 — LIVE: Scrapbook & Chronological Memoir)
 ├── journal/page.tsx       → JournalView (M2 — LIVE)
 ├── tower/page.tsx         → TowerView (M3 — LIVE)
 ├── collections/page.tsx   → CollectionsView (M4 — LIVE)
-└── settings/page.tsx      → Local storage controls
+├── capture/page.tsx       → QuickCaptureView (M7 — LIVE, Web Share Target handler)
+└── settings/page.tsx      → Local storage controls & Backup/Restore
 
 src/features/
+├── memories/components/   → MemoriesView, MediaMemoriesSection, AddMemoryModal, MemoryCard, MemoryLightbox
+├── memories/services/     → imageProcessor (Blob validation, canvas compression, thumbnail generation)
+├── capture/components/    → QuickCaptureModal, QuickCaptureView
+├── capture/providers/     → youtubeProvider, googleBooksProvider, genericProvider
+├── capture/services/      → metadataResolver, urlValidator, ssrfGuard
 ├── library/components/    → MediaCard, AddMediaModal, LibraryView
 ├── cinema/components/     → CinemaView
 ├── journal/components/    → JournalView (editorial timeline, inline editor)

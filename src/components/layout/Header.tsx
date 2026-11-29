@@ -15,9 +15,12 @@ import {
   Menu,
   X,
   Plus,
+  Link as LinkIcon,
   LucideIcon,
+  Camera,
 } from "lucide-react";
 import { AddMediaModal } from "@/features/library/components/AddMediaModal";
+import { QuickCaptureModal } from "@/features/capture/components/QuickCaptureModal";
 
 interface NavItem {
   href: string;
@@ -30,14 +33,16 @@ export function Header() {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCaptureModalOpen, setIsCaptureModalOpen] = useState(false);
 
   const navLinks: NavItem[] = [
-    { href: "/", label: "Overview", icon: Compass },
+    { href: "/app", label: "Overview", icon: Compass },
     { href: "/library", label: "The Library", icon: BookOpen },
     { href: "/cinema", label: "The Cinema", icon: Film },
     { href: "/journal", label: "The Journal", icon: Bookmark },
     { href: "/tower", label: "The Tower", icon: Tower },
     { href: "/collections", label: "Collections", icon: FolderOpen },
+    { href: "/memories", label: "Memories", icon: Camera },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
 
@@ -46,7 +51,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo & Brand Identity */}
-          <Link href="/" className="flex items-center gap-3.5 group">
+          <Link href="/app" className="flex items-center gap-3.5 group">
             <div className="relative w-11 h-11 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/brand/curio-emblem.svg"
@@ -100,7 +105,17 @@ export function Header() {
           </nav>
 
           {/* Right Header Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={() => setIsCaptureModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-white border border-[#D7C5A6] text-walnut hover:bg-parchment/60 text-xs font-sans font-medium transition-colors shadow-2xs"
+              title="Quick Capture via Link"
+            >
+              <LinkIcon className="w-3.5 h-3.5 text-brass" />
+              <span className="hidden sm:inline">Quick Capture</span>
+              <span className="sm:hidden">Capture</span>
+            </button>
+
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-walnut text-[#F1E7D3] hover:bg-[#3D2F22] text-xs font-sans font-medium transition-colors shadow-sm"
@@ -178,7 +193,17 @@ export function Header() {
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={() => {
-          // If on home, library or cinema, page refreshes state automatically
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("curio:media-added"));
+          }
+        }}
+      />
+
+      {/* Quick Capture Modal */}
+      <QuickCaptureModal
+        isOpen={isCaptureModalOpen}
+        onClose={() => setIsCaptureModalOpen(false)}
+        onSuccess={() => {
           if (typeof window !== "undefined") {
             window.dispatchEvent(new CustomEvent("curio:media-added"));
           }

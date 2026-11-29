@@ -41,14 +41,19 @@ CURIO treats cultural media as cherished physical artifacts. The design embodies
 ## 4. Visual Environments
 1. **Library Mode (`/library`):** White/parchment background, walnut accents, literary spine layouts with deterministic vintage cloth colours, book cover card grid. Toggle between bookshelf spines view and cover grid view.
 2. **Cinema Mode (`/cinema`):** Deep charcoal header (`#2B1515`/`#1A0B0B`) with burgundy accents, theatrical poster gallery, vintage ticket-stub card footers, tabbed watchlist navigation.
-3. **Dashboard (`/`):** Warm editorial overview with linked navigation cards to both environments.
-4. **Environments Status:**
-   - Overview Dashboard (`/`): LIVE
+3. **Dashboard (`/app`):** Warm editorial overview with linked navigation cards to all environments.
+4. **Public Landing Page (`/`):** Dedicated single-file editorial showcase with interactive demonstration, simulated link capture, and direct entrance to the cabinet.
+5. **Memories Archive (`/memories`):** Dual-mode scrapbook and timeline gallery preserving photographs, scene timestamps, quotes, and reading moments.
+6. **Environments Status:**
+   - Public Landing Page (`/`): LIVE (M9)
+   - Overview Dashboard (`/app`): LIVE
    - Library Mode (`/library`): LIVE
    - Cinema Mode (`/cinema`): LIVE
    - The Journal (`/journal`): LIVE (M2)
    - Progress Tower (`/tower`): LIVE (M3)
-   - Curated Collections (`/collections`): Upcoming (M4)
+   - Curated Collections (`/collections`): LIVE (M4)
+   - Quick Capture (`/capture` and Modal): LIVE (M7)
+   - Memories & Moments (`/memories` and Modal section): LIVE (M8)
 
 ## 5. CSS-Based Artwork Fallbacks (Phase 2 Addition)
 When no cover image URL is supplied:

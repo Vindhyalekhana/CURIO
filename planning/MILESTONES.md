@@ -65,3 +65,31 @@
   - Offline capability correction: Clarified architecture as local-first IndexedDB storage requiring network access for initial application asset loading (no PWA service worker precaching).
   - Repository security: Hardened `.gitignore` to strictly exclude all environment files (`.env`, `.env.*.local`) while preserving `.env.example`; performed automated secret scan confirming 0 secrets.
   - Quality verification: Full test battery (41 Vitest unit tests, 14 Playwright E2E tests, clean TypeScript compilation, clean ESLint, 10/10 static build pages).
+
+- **M7 — Universal Link Capture (v1.1.0) [COMPLETE ✓]**
+  - First-class Quick Capture workflow: paste or share any web link into CURIO.
+  - Modular provider-adapter architecture: YouTube oEmbed, Google Books Volumes API, and safe generic URL fallback.
+  - Server-side metadata resolution API (`/api/metadata/resolve`) with comprehensive SSRF protection (scheme allowlisting, private/loopback DNS IP filtering, 5s timeout, 1MB payload cap, zero blind scraping).
+  - Dexie schema version 2: indexed `sourceUrl` and `externalId`, duplicate detection, full backward compatibility with backup/restore envelope.
+  - Editable metadata review interface with vintage aesthetics, cover image fallback, and collection selector.
+  - Web Share Target API integration via PWA manifest (`public/manifest.json`) and `/capture` route.
+  - 21 Vitest unit tests (`tests/unit/quickCapture.test.ts`) and 3 Playwright E2E browser tests passing.
+
+- **M8 — Memories & Moments (v1.2.0) [COMPLETE ✓]**
+  - Personal scrapbook and chronological memory chronicle for books and cinema.
+  - Support for photographs, screenshots, favorite scenes (timestamps), favorite passages (pages/chapters), quotes, personal reflections, and reading/viewing moments.
+  - Pure IndexedDB native binary Blob storage via Dexie schema version 3 (`memories` and `memoryAttachments` stores).
+  - Client-side `<canvas>` image scaler and thumbnail generator; 10MB size limit and safe MIME type enforcement.
+  - Atomic Dexie transaction cascading deletion: deleting media deletes all associated memories and binary attachments.
+  - Integrated "Memories & Scrapbook" section inside `MediaDetailModal`.
+  - Global `/memories` archive route with search, filters (Books, Cinema, Moment types), and dual-mode Scrapbook Polaroid Grid ↔ Chronological Journal Timeline toggle.
+  - Full-screen theatrical `MemoryLightbox` with high-resolution image zoom, curatorial notes panel, and keyboard navigation.
+  - Data portability: Backup & Restore envelope expanded to schema version 3 with Base64-encoded binary attachments while retaining 100% backward compatibility with legacy v1 and v2 backups.
+  - 9 Vitest unit tests (`tests/unit/memoryRepository.test.ts`) and Playwright E2E tests passing.
+
+- **M9 — CURIO Standalone Single-File Landing Page (v1.3.0) [COMPLETE ✓]**
+  - Single self-contained `index.html` deliverable in the repository root containing embedded HTML, CSS, and vanilla JavaScript.
+  - Seamless Next.js URL routing: `/` serves the single-file landing page via `/landing/index.html` rewrites, while the full application dashboard lives at `/app`.
+  - Brand identity: Cormorant Garamond, DM Sans, walnut, mahogany, brass, and parchment aesthetic.
+  - Interactive product demonstration: simulated bookshelf, cinema gallery, link capture simulator, and interactive Progress Tower using isolated in-memory demo state without touching IndexedDB.
+  - 4 Playwright E2E tests (`tests/e2e/memoriesAndLanding.spec.ts`) verifying `/` landing page, demo interactions, `/app` dashboard shell, and global `/memories` view.
